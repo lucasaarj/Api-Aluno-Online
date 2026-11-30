@@ -60,7 +60,7 @@ As senhas são armazenadas utilizando BCrypt.
 | POST | /auth/login | Validar login e senha |
 | GET | /actuator/health | Consultar a saúde da aplicação |
 
-As demais rotas exigem autenticação.
+As demais rotas exigem autenticação. A documentação interativa é disponibilizada publicamente pelo Swagger UI em `/swagger-ui/index.html`, e o documento OpenAPI em `/v3/api-docs`.
 
 ### Cadastrar usuário
 
@@ -101,6 +101,15 @@ Exemplo de resposta:
   "token": "eyJhbGciOiJIUzI1NiJ9..."
 }
 ~~~
+
+### Documentação Swagger / OpenAPI
+
+Com a aplicação em execução, acesse:
+
+- Swagger UI: `http://localhost:8080/swagger-ui/index.html`
+- Documento OpenAPI: `http://localhost:8080/v3/api-docs`
+
+No Swagger UI, utilize **Authorize** e informe o JWT obtido em `/auth/login` para testar os endpoints protegidos. Não compartilhe nem versione tokens reais.
 
 ### Acessar uma rota protegida
 
@@ -169,12 +178,12 @@ docker compose up -d
 
 Configure as variáveis de ambiente de conexão com o PostgreSQL e a chave secreta utilizada para assinar os JWTs:
 
-- SPRING_DATASOURCE_URL
-- SPRING_DATASOURCE_USERNAME
-- SPRING_DATASOURCE_PASSWORD
-- JWT_SECRET
+- `SPRING_DATASOURCE_URL`
+- `SPRING_DATASOURCE_USERNAME`
+- `SPRING_DATASOURCE_PASSWORD`
+- `JWT_SECRET`
 
-A variável JWT_SECRET deve conter uma chave secreta com pelo menos 32 bytes. Mantenha esse valor privado e não o versione no repositório. Em ambientes como GitHub Codespaces ou Render, configure-o como secret/variável de ambiente.
+A variável `JWT_SECRET` deve conter uma chave secreta com pelo menos 32 bytes. Mantenha esse valor privado e não o versione no repositório. Em ambientes como GitHub Codespaces ou Render, configure-o como secret/variável de ambiente.
 
 Execute:
 
@@ -183,6 +192,29 @@ Execute:
 ~~~
 
 A API ficará disponível em http://localhost:8080, salvo configuração diferente da porta.
+
+### Profile de produção
+
+O arquivo `application-prod.properties` concentra as configurações de conexão com o PostgreSQL e a chave JWT para o ambiente de produção. Os valores são obtidos pelas mesmas variáveis de ambiente:
+
+- `SPRING_DATASOURCE_URL`
+- `SPRING_DATASOURCE_USERNAME`
+- `SPRING_DATASOURCE_PASSWORD`
+- `JWT_SECRET`
+
+Para ativar o profile, configure a variável de ambiente:
+
+~~~bash
+SPRING_PROFILES_ACTIVE=prod
+~~~
+
+Com as variáveis de ambiente configuradas, inicie a aplicação normalmente:
+
+~~~bash
+java -jar target/api-0.0.1-SNAPSHOT.jar
+~~~
+
+Não coloque valores reais de senhas, URLs privadas ou chaves JWT no repositório.
 
 ### Verificar a saúde da aplicação
 
@@ -202,11 +234,13 @@ Execute os testes:
 ./mvnw clean test
 ~~~
 
-Para gerar o pacote sem executar os testes:
+Para compilar, executar os testes e gerar o pacote executável:
 
 ~~~bash
-./mvnw clean package -DskipTests
+./mvnw clean package
 ~~~
+
+O arquivo JAR gerado fica em `target/api-0.0.1-SNAPSHOT.jar`.
 
 ---
 
