@@ -12,7 +12,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d aluno_online"] # Tentar Conectar ao banco
+      test: ["CMD-SHELL", "pg_isready -U \"$\u0024{POSTGRES_USER}\" -d \"$\u0024{POSTGRES_DB}\""] # Tentar Conectar ao banco
       interval: 10s # Tenta a cada 10 segundos
       timeout: 5s # Espera até 5s pela resposta
       retries: 5 # Tenta 5 vezes antes de desistir
@@ -21,23 +21,24 @@ services:
 
   # Aplicação Java
   app:
-    build: . # Indica que deve usar o Dockerfile da pasta atual
+    build: . # Indica que deve usar a pasta atual
     container_name: aluno-online-api
     ports:
-      - "8080:8080" # Mapeia a porta 8080 do PC para a 8080 do container
+      - "8080:8080"
     depends_on:
       db:
-        condition: service_healthy # a API sobe apenas quando o db estiver healthy
+        condition: service_healthy
     environment:
       # Sobrescreve as configurações do application.properties
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/${DB_NAME}
-      - SPRING_DATASOURCE_USERNAME=${DB_USER}
-      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${DB_NAME}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
     deploy:
       resources:
         limits:
-          memory: 512M # Não deixa de passar de 512mb de RAM
-          cpus: '0.50' # Usa no máximo 50% de um núcleo do processador
+          memory: 512M
+          cpus: '0.50'
     networks:
       - aluno-online-network
     healthcheck:
