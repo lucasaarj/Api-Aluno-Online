@@ -160,18 +160,48 @@ Sem token, com token inválido ou expirado, as rotas protegidas retornam HTTP 40
 
 ### Opção 1 — Docker Compose
 
-Crie um arquivo .env na raiz do projeto:
+Na raiz do projeto, copie o arquivo de exemplo:
+
+~~~bash
+cp .env.example .env
+~~~
+
+Edite o arquivo `.env` e configure os valores para o PostgreSQL local e para o JWT:
 
 ~~~env
 DB_NAME=aluno_online
 DB_USER=postgres
 DB_PASSWORD=defina_uma_senha
+JWT_SECRET=defina_uma_chave_secreta_com_pelo_menos_32_bytes
 ~~~
 
-Suba os containers:
+Use uma chave própria com pelo menos 32 bytes em `JWT_SECRET`. Não compartilhe esse valor nem o envie ao GitHub. As variáveis `SPRING_DATASOURCE_*` do exemplo são destinadas à execução local conectada ao banco configurado por você; no Docker Compose, a aplicação recebe a conexão do serviço PostgreSQL definido no próprio Compose.
+
+Construa a imagem e inicie os containers:
 
 ~~~bash
-docker compose up -d
+docker compose up -d --build
+~~~
+
+Verifique se os serviços estão em execução e saudáveis:
+
+~~~bash
+docker compose ps
+curl -i http://localhost:8080/actuator/health
+~~~
+
+A documentação interativa ficará disponível em `http://localhost:8080/swagger-ui/index.html`.
+
+Para acompanhar os logs:
+
+~~~bash
+docker compose logs -f app
+~~~
+
+Para parar os containers sem remover os dados persistidos no volume:
+
+~~~bash
+docker compose down
 ~~~
 
 ### Opção 2 — Execução local da aplicação
